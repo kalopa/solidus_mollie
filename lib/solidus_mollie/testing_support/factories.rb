@@ -5,7 +5,7 @@ FactoryBot.define do
     name { 'Mollie' }
     available_to_admin { true }
     available_to_users { true }
-    preferences { { api_key: 'test_fakekey', mollie_method: '' } }
+    preferences { {api_key: 'test_fakekey', mollie_method: ''} }
   end
 
   factory :mollie_source, class: 'SolidusMollie::MollieSource' do

@@ -4,3 +4,10 @@ en:
     confirming_payment: "Thanks! We're confirming your payment with Mollie."
     order_not_found: "Order not found."
     redirect_notice: "You'll be redirected to Mollie to complete your payment securely."
+    admin:
+      legend: "Mollie"
+      mollie_payment_id: "Mollie payment"
+      mollie_method: "Method"
+      mollie_status: "Mollie status"
+      not_started: "Not started (buyer has not been redirected to Mollie yet)"
+      cannot_create: "Mollie payments are started by the customer during checkout and cannot be created from the admin."

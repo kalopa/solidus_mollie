@@ -31,12 +31,12 @@ module SolidusMollie
         redirect_url: @redirect_url,
         webhook_url: @webhook_url,
         method: payment_method.preferred_mollie_method,
-        metadata: { order_number: @order.number, payment_number: @payment.number }
+        metadata: {order_number: @order.number, payment_number: @payment.number}
       )
 
       persist(mollie)
       Result.new(checkout_url: mollie.checkout_url)
-    rescue StandardError => e
+    rescue => e
       Rails.logger.error("[solidus_mollie] failed to create payment for #{@order.number}: #{e.message}")
       Result.new(error: e.message)
     end

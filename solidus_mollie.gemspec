@@ -3,15 +3,15 @@
 require_relative 'lib/solidus_mollie/version'
 
 Gem::Specification.new do |spec|
-  spec.name        = 'solidus_mollie'
-  spec.version     = SolidusMollie::VERSION
-  spec.authors     = ['Kalopa Robotics']
-  spec.email       = ['support@kalopa.com']
-  spec.summary     = 'Mollie payments for Solidus'
-  spec.description  = 'A Solidus extension that lets your store accept payments through ' \
+  spec.name = 'solidus_mollie'
+  spec.version = SolidusMollie::VERSION
+  spec.authors = ['Kalopa Robotics']
+  spec.email = ['support@kalopa.com']
+  spec.summary = 'Mollie payments for Solidus'
+  spec.description = 'A Solidus extension that lets your store accept payments through ' \
                       'Mollie using their hosted (redirect) checkout and webhooks.'
-  spec.homepage    = 'https://github.com/kalopa/solidus_mollie'
-  spec.license     = 'BSD-2-Clause'
+  spec.homepage = 'https://github.com/kalopa/solidus_mollie'
+  spec.license = 'BSD-2-Clause'
 
   spec.metadata['rubygems_mfa_required'] = 'true'
 

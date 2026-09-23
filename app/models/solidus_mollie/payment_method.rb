@@ -23,8 +23,12 @@ module SolidusMollie
       'mollie'
     end
 
+    # No card data is collected in the store: the MollieSource is created when
+    # the buyer is redirected (CreateOrderPayment), not at the payment step.
+    # Returning false lets every frontend (starter, legacy, API) create the
+    # payment with just a payment_method_id.
     def source_required?
-      true
+      false
     end
 
     def payment_profiles_supported?
@@ -75,7 +79,7 @@ module SolidusMollie
         currency: currency
       )
       SolidusMollie::Response.success('Mollie refund created', authorization: response_code)
-    rescue StandardError => e
+    rescue => e
       Rails.logger.error("[solidus_mollie] refund failed: #{e.message}")
       SolidusMollie::Response.failure(e.message)
     end
@@ -89,7 +93,7 @@ module SolidusMollie
 
       client.cancel_payment(payment.response_code)
       SolidusMollie::Response.success('Mollie payment canceled', authorization: payment.response_code)
-    rescue StandardError => e
+    rescue => e
       Rails.logger.error("[solidus_mollie] void failed: #{e.message}")
       false
     end

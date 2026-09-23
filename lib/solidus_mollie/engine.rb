@@ -18,19 +18,23 @@ module SolidusMollie
       app.config.spree.payment_methods << 'SolidusMollie::PaymentMethod'
     end
 
-    # Prepend our checkout override so confirm-step orders paying with Mollie are
-    # redirected to Mollie's hosted checkout instead of completing synchronously.
+    # Hook the storefront's checkout controller so confirm-step orders paying
+    # with Mollie are redirected to Mollie's hosted checkout instead of being
+    # completed synchronously. Re-runs on every code reload in development.
     config.to_prepare do
       SolidusMollie::Engine.prepare_decorators
     end
 
     def self.prepare_decorators
-      Spree::CheckoutController.prepend(SolidusMollie::Spree::CheckoutControllerDecorator)
-    rescue NameError
-      Rails.logger.info(
-        '[solidus_mollie] Spree::CheckoutController not found; skipping checkout override. ' \
-        'For an API/headless frontend, call SolidusMollie::CreateOrderPayment yourself.'
-      )
+      controller = SolidusMollie::Frontend.checkout_controller
+      if controller
+        controller.prepend(SolidusMollie::CheckoutControllerDecorator)
+      else
+        Rails.logger.info(
+          '[solidus_mollie] no storefront checkout controller found; skipping checkout override. ' \
+          'For an API/headless frontend, call SolidusMollie::CreateOrderPayment yourself.'
+        )
+      end
     end
   end
 end

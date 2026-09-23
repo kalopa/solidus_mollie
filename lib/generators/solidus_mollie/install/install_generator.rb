@@ -19,7 +19,7 @@ module SolidusMollie
 
       def run_migrations
         run_migrations = options[:auto_run_migrations] ||
-                         ['', 'y', 'Y'].include?(ask('Run migrations now? [Yn]'))
+          ['', 'y', 'Y'].include?(ask('Run migrations now? [Yn]'))
         if run_migrations
           rake 'db:migrate'
         else

@@ -9,6 +9,10 @@ RSpec.describe SolidusMollie::PaymentMethod do
     expect(payment_method.payment_source_class).to eq(SolidusMollie::MollieSource)
   end
 
+  it 'does not need a source at the payment step (the source is created on redirect)' do
+    expect(payment_method.source_required?).to be(false)
+  end
+
   it 'does not auto-capture (money moves on Mollie)' do
     expect(payment_method.auto_capture?).to be(false)
   end

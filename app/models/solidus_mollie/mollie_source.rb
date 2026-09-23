@@ -7,6 +7,8 @@ module SolidusMollie
   class MollieSource < ::Spree::PaymentSource
     self.table_name = 'solidus_mollie_sources'
 
+    belongs_to :user, class_name: ::Spree::UserClassHandle.new, optional: true
+
     # Off-site payments are not reusable for one-click in this version.
     def reusable?
       false

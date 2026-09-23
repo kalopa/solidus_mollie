@@ -1,0 +1,28 @@
+<%# Admin: Orders -> Payments -> a Mollie payment. %>
+<fieldset class="no-border-bottom">
+  <legend align="center"><%= t('solidus_mollie.admin.legend') %></legend>
+  <table>
+    <tbody>
+      <tr>
+        <th><%= t('solidus_mollie.admin.mollie_payment_id') %></th>
+        <td>
+          <% if payment.source&.mollie_payment_id.present? %>
+            <%= link_to payment.source.mollie_payment_id,
+                        "https://my.mollie.com/dashboard/payments/#{payment.source.mollie_payment_id}",
+                        target: '_blank', rel: 'noopener' %>
+          <% else %>
+            <%= t('solidus_mollie.admin.not_started') %>
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th><%= t('solidus_mollie.admin.mollie_method') %></th>
+        <td><%= payment.source&.mollie_method.presence || '-' %></td>
+      </tr>
+      <tr>
+        <th><%= t('solidus_mollie.admin.mollie_status') %></th>
+        <td><%= payment.source&.status.presence || '-' %></td>
+      </tr>
+    </tbody>
+  </table>
+</fieldset>

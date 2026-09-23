@@ -11,7 +11,7 @@ module SolidusMollie
     module MollieStubs
       # A minimal stand-in for a Mollie::Payment object.
       def fake_mollie_payment(id:, status: 'open', checkout_url: 'https://mollie.test/checkout/x',
-                              method: 'ideal', cancelable: false)
+        method: 'ideal', cancelable: false)
         instance_double(
           'Mollie::Payment',
           id: id,

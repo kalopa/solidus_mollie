@@ -5,9 +5,6 @@ source 'https://rubygems.org'
 branch = ENV.fetch('SOLIDUS_BRANCH', 'main')
 gem 'solidus', github: 'solidusio/solidus', branch: branch
 
-# Needed for the checkout-redirect feature specs (provides Spree::CheckoutController).
-gem 'solidus_starter_frontend'
-
 # Provides ActiveSupport-flavoured DB adapters for the dummy app.
 gem 'sqlite3'
 

@@ -15,9 +15,9 @@ module SolidusMollie
 
     # amount: a BigDecimal/Numeric in MAJOR units (e.g. 10.00 for €10).
     def create_payment(amount:, currency:, description:, redirect_url:, webhook_url:,
-                       method: nil, metadata: {})
+      method: nil, metadata: {})
       Mollie::Payment.create(
-        amount: { value: self.class.format_amount(amount, currency), currency: currency },
+        amount: {value: self.class.format_amount(amount, currency), currency: currency},
         description: description,
         redirect_url: redirect_url,
         webhook_url: webhook_url,
@@ -38,7 +38,7 @@ module SolidusMollie
     def create_refund(payment_id:, amount:, currency:)
       Mollie::Payment::Refund.create(
         payment_id: payment_id,
-        amount: { value: self.class.format_amount(amount, currency), currency: currency },
+        amount: {value: self.class.format_amount(amount, currency), currency: currency},
         api_key: @api_key
       )
     end
@@ -59,7 +59,7 @@ module SolidusMollie
 
     def self.currency_exponent(currency)
       ::Money::Currency.new(currency).exponent
-    rescue StandardError
+    rescue
       2
     end
   end

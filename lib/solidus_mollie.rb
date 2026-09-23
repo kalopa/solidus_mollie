@@ -3,6 +3,8 @@
 require 'mollie-api-ruby'
 require 'solidus_core'
 require 'solidus_mollie/version'
+require 'solidus_mollie/configuration'
+require 'solidus_mollie/frontend'
 require 'solidus_mollie/engine'
 
 module SolidusMollie

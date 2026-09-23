@@ -1,2 +1,9 @@
 inherit_gem:
-  solidus_dev_support: rubocop.yml
+  solidus_dev_support: lib/solidus_dev_support/rubocop/config.yml
+
+# The extension was written in single-quote style; keep it that way rather
+# than rewrite every file.
+Style/StringLiterals:
+  EnforcedStyle: single_quotes
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: single_quotes

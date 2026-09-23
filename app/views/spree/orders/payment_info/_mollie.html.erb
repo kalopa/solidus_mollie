@@ -1,0 +1,5 @@
+<%# Legacy solidus_frontend: order page / confirm step summary of a Mollie payment. %>
+<%= payment.payment_method.name %>
+<% if payment.source.respond_to?(:mollie_method) && payment.source.mollie_method.present? %>
+  (<%= payment.source.mollie_method.to_s.titleize %>)
+<% end %>

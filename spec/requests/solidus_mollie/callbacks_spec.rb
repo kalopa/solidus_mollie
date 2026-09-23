@@ -7,7 +7,7 @@ RSpec.describe 'Mollie callbacks', type: :request do
     it 'hands the id to ProcessWebhook and returns 200 on success' do
       expect(SolidusMollie::ProcessWebhook).to receive(:call).with(mollie_payment_id: 'tr_abc')
 
-      post '/mollie/webhook', params: { id: 'tr_abc' }
+      post '/mollie/webhook', params: {id: 'tr_abc'}
       expect(response).to have_http_status(:ok)
     end
 
@@ -15,22 +15,47 @@ RSpec.describe 'Mollie callbacks', type: :request do
       allow(SolidusMollie::ProcessWebhook).to receive(:call)
         .and_raise(SolidusMollie::ProcessWebhook::PaymentNotFound)
 
-      post '/mollie/webhook', params: { id: 'tr_missing' }
+      post '/mollie/webhook', params: {id: 'tr_missing'}
       expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'returns 500 (and does not raise) on unexpected errors' do
+      allow(SolidusMollie::ProcessWebhook).to receive(:call).and_raise(RuntimeError, 'mollie down')
+
+      post '/mollie/webhook', params: {id: 'tr_abc'}
+      expect(response).to have_http_status(:internal_server_error)
     end
   end
 
   describe 'GET /mollie/return' do
     let(:order) { create(:completed_order_with_totals) }
 
+    before do
+      # The dummy app has no storefront, so the frontend adapter's fallbacks
+      # would land on "/". Pin the order page so the redirect is observable.
+      allow(SolidusMollie::Frontend).to receive(:order_url)
+        .with(kind_of(ActionController::Base), order).and_return("/orders/#{order.number}")
+      allow(SolidusMollie::Frontend).to receive(:root_path).and_return('/')
+    end
+
     it 'redirects the buyer to their order page' do
-      get '/mollie/return', params: { order_number: order.number, token: order.token }
-      expect(response).to redirect_to(spree.order_url(order, token: order.token))
+      get '/mollie/return', params: {order_number: order.number, token: order.guest_token}
+      expect(response).to redirect_to("/orders/#{order.number}")
     end
 
     it 'rejects a mismatched token' do
-      get '/mollie/return', params: { order_number: order.number, token: 'wrong' }
-      expect(response).to redirect_to(spree.root_path)
+      get '/mollie/return', params: {order_number: order.number, token: 'wrong'}
+      expect(response).to redirect_to('/')
+    end
+
+    it 'rejects a missing token' do
+      get '/mollie/return', params: {order_number: order.number}
+      expect(response).to redirect_to('/')
+    end
+
+    it 'rejects an unknown order' do
+      get '/mollie/return', params: {order_number: 'R-nope', token: 'x'}
+      expect(response).to redirect_to('/')
     end
   end
 end

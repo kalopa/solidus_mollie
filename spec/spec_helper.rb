@@ -13,11 +13,12 @@ require dummy_env
 # Solidus + Rails RSpec configuration, factories, feature helpers, etc.
 require 'solidus_dev_support/rspec/feature_helper'
 
-# This extension's own factories.
-require 'solidus_mollie/factories'
-
 # Support files (custom matchers, shared contexts, the Mollie stub helper).
 Dir["#{__dir__}/support/**/*.rb"].sort.each { |f| require f }
+
+# Factories from Solidus core plus this extension's own
+# (lib/solidus_mollie/testing_support/factories.rb).
+SolidusDevSupport::TestingSupport::Factories.load_for(SolidusMollie::Engine)
 
 RSpec.configure do |config|
   config.infer_spec_type_from_file_location!

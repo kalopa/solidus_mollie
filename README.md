@@ -59,22 +59,52 @@ The key prefix (`test_`/`live_`) determines test vs live mode automatically.
 
 ## Frontend
 
-The gem ships a `spree/checkout/payment/_mollie` partial (an informational note)
-and prepends a `Spree::CheckoutController#update` override that performs the
-redirect. This works with `solidus_starter_frontend` out of the box.
+Solidus stores come in three shapes and the gem detects which one it is running in
+(see `SolidusMollie::Frontend`):
 
-If you run a **headless / API frontend**, the controller override is skipped.
-Trigger the redirect yourself after confirm:
+| Store                                            | Checkout hook                        | Buyer returns to                          |
+|--------------------------------------------------|--------------------------------------|-------------------------------------------|
+| **Starter frontend** (copied into your app)      | `CheckoutsController#update`         | `token_order_url(order, token)`           |
+| **Legacy `solidus_frontend`**                    | `Spree::CheckoutController#update`   | `spree.order_url(order, token:)`          |
+| **Headless / API**                               | none - you call the service yourself | wherever your `order_url` lambda says     |
+
+Payment-step and order-page partials are shipped for both storefronts
+(`checkouts/payment/_mollie`, `orders/payment_info/_mollie` and the `spree/...`
+equivalents), plus the admin `source_views`/`source_forms` partials so an order's
+Mollie payment is viewable in the backend.
+
+Anything the auto-detection gets wrong can be overridden in an initializer:
+
+```ruby
+SolidusMollie.configure do |config|
+  config.checkout_controller = 'MyCheckoutController' # or false to disable the hook
+  config.order_url = ->(controller, order) { controller.main_app.my_order_url(order) }
+  config.payment_step_path = ->(controller) { controller.main_app.my_payment_path }
+  config.root_path = ->(controller) { '/' }
+end
+```
+
+### Headless / API stores
+
+There is no checkout controller to hook, so trigger the redirect yourself once
+the order reaches `confirm`:
 
 ```ruby
 result = SolidusMollie::CreateOrderPayment.call(
   order: order,
   payment: order.payments.detect { |p| p.checkout? && p.payment_method.is_a?(SolidusMollie::PaymentMethod) },
-  redirect_url: mollie_return_url(order_number: order.number, token: order.token),
-  webhook_url: mollie_webhook_url
+  redirect_url: spree.mollie_return_url(order_number: order.number, token: order.guest_token),
+  webhook_url: spree.mollie_webhook_url
 )
 # => redirect the buyer to result.checkout_url
 ```
+
+### Abandoned payments
+
+If a buyer comes back from Mollie without paying and presses "Place order" again,
+the stale `pending` payment is voided (and cancelled at Mollie when still
+cancelable) and a fresh Mollie payment is started, so an order can never complete
+against an unpaid Mollie payment.
 
 ## Refunds & cancellation
 
@@ -101,8 +131,20 @@ Bundled specs to build on:
   failed / idempotent / unknown-id). This is the behaviour most worth covering.
 - `spec/requests/solidus_mollie/callbacks_spec.rb` — webhook + return endpoints.
 - `spec/models/solidus_mollie/payment_method_spec.rb` — test-mode detection, refunds.
+- `spec/decorators/solidus_mollie/checkout_controller_decorator_spec.rb` — the
+  confirm-step redirect, run against a stand-in checkout controller.
+- `spec/solidus_mollie/frontend_spec.rb` — storefront detection and overrides.
 - `spec/support/mollie_stubs.rb` — helpers to fake the Mollie API so specs never
   hit the network (`stub_mollie_get`, `stub_mollie_create`).
+
+The dummy app is generated against the Solidus branch in `SOLIDUS_BRANCH`, and
+`bundle` re-reads that variable every time, so export it once per shell:
+
+```bash
+export SOLIDUS_BRANCH=v4.6
+bin/setup
+bundle exec rspec
+```
 
 ### Testing against Mollie for real
 
@@ -117,8 +159,9 @@ run a tunnel (`ngrok http 3000`) and use the public host.
 
 - No one-click / reusable mandates (sources are non-reusable in this version).
 - No partial-payment handling beyond a single payment per order.
-- A buyer can technically re-enter checkout while an order sits in `confirm`
-  awaiting a Mollie result; revisit if this matters for your flow.
+- Mollie's webhook is unauthenticated by design (it only carries an id and the
+  gem re-fetches the payment from Mollie), so it must stay that way; do not put
+  it behind auth.
 
 ## License
 
